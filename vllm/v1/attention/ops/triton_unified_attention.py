@@ -1502,6 +1502,18 @@ def unified_attention(
     ):
         launch_num_stages = 2
         launch_kwargs["maxnreg"] = 168
+    # Staging multiple FP8 KV tiles at head size 512 exceeds the 99 KiB
+    # shared-memory limit per block on SM12x.
+    if (
+        head_size == 512
+        and not use_3d
+        and BLOCK_M == 16
+        and q.dtype == torch.bfloat16
+        and kv_quant_mode == KVQuantMode.FP8_PER_TENSOR
+        and current_platform.is_cuda()
+        and current_platform.is_device_capability_family(120)
+    ):
+        launch_num_stages = 1
     if launch_num_warps is not None:
         launch_kwargs["num_warps"] = launch_num_warps
     if launch_num_stages is not None:

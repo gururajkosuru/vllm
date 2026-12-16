@@ -1235,6 +1235,20 @@ def test_triton_unified_attn_bf16_query_fp8_kv(
     )
 
 
+@pytest.mark.skipif(
+    not current_platform.is_device_capability_family(120), reason="SM12x only"
+)
+def test_sm12x_fp8_kv_head512_fits_shared_memory():
+    test_triton_unified_attn_bf16_query_fp8_kv(
+        seq_lens=[(37, 113)],
+        num_heads=(8, 1),
+        head_size=512,
+        block_size=16,
+        num_blocks=16,
+        seq_threshold_3D=0,
+    )
+
+
 @pytest.mark.parametrize(
     "seq_lens",
     [
